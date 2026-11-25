@@ -1,6 +1,16 @@
 import { AccessTypeEnum } from "@/common";
 import {
   buyCable,
+  cryptoAddress,
+  cryptoAddressByNetwork,
+  cryptoConfirmSwap,
+  cryptoDepositNetworks,
+  cryptoSwap,
+  cryptoTicker,
+  cryptoWithdraw,
+  cryptoWithdrawalFee,
+  getCryptoNetworks,
+  setupCrypto,
   cardRate,
   createCard,
   freezeCard,
@@ -148,6 +158,20 @@ router.post("/transactions", getTransactions(access));
 // Multi currency
 router.get("/wallet/currency/setup/:currency", currencySetup);
 router.get("/wallet/currency/account/:currency", createFiatAccount);
+
+// Wallet / Crypto
+// Static paths must stay above "/wallet/crypto/:currency" so they aren't
+// swallowed by the param route.
+router.get("/wallet/crypto/networks", getCryptoNetworks);
+router.post("/wallet/crypto/swap", cryptoSwap);
+router.post("/wallet/crypto/swap/confirm", cryptoConfirmSwap);
+router.post("/wallet/crypto/withdraw", cryptoWithdraw);
+router.get("/wallet/crypto/:currency/withdrawal-fee/:network", cryptoWithdrawalFee);
+router.get("/wallet/crypto/:currency/ticker", cryptoTicker);
+router.get("/wallet/crypto/:currency/deposit-networks", cryptoDepositNetworks);
+router.get("/wallet/crypto/:currency", setupCrypto);
+router.get("/wallet/crypto/:currency/address", cryptoAddress);
+router.get("/wallet/crypto/:currency/address/:network", cryptoAddressByNetwork);
 
 // Money transfer
 router.post("/transfer/wallet", sendMoneyToWallet);

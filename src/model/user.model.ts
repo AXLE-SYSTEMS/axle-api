@@ -85,6 +85,9 @@ const IdentifierSchema = new Schema(
   {
     eversend: { type: String, trim: true },
     sudo: { type: String, trim: true },
+    // Quidax sub-account id. Deposits arrive on it, and the webhook finds the
+    // user again by it, so it is indexed below.
+    quidax: { type: String, trim: true },
     vitalswap: {
       user: { type: String, trim: true },
       wallets: {
@@ -316,6 +319,9 @@ const hideSensitiveFields = (doc: any, ret: Record<string, any>) => {
 
 // Badge checks count how many users a given user has referred
 userSchema.index({ "referredBy.user": 1 });
+
+// Quidax webhooks identify the user by their sub-account id
+userSchema.index({ "identifier.quidax": 1 }, { sparse: true });
 
 const MAX_ROW_NUMBER_ATTEMPTS = 5;
 

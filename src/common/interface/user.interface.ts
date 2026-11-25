@@ -128,6 +128,8 @@ export interface IUser {
 export interface IUserIdentifier {
   eversend?: string;
   sudo?: string;
+  // Quidax sub-account id, created once per user before their first crypto action
+  quidax?: string;
   vitalswap?: {
     user: string;
     wallets: Record<FiatCurrencyEnum, string>

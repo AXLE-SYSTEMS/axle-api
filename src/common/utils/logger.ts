@@ -14,6 +14,22 @@ export const logger = winston.createLogger({
   transports: [new winston.transports.Console()],
 });
 
+// Central place to surface operational errors (provider failures, stuck
+// money flows). Axle has no external error tracker yet, so this logs; swap the
+// body for one when it exists and every call site benefits.
+export const reportAppError = (
+  error: unknown,
+  message: string,
+  level: string = "SYSTEM",
+  context?: Record<string, unknown>,
+) => {
+  const detail =
+    error instanceof Error ? error.message : error ? JSON.stringify(error) : "";
+  const ctx = context ? ` | context: ${JSON.stringify(context)}` : "";
+
+  logger.error(`[${level}] ${message}${detail ? ` | ${detail}` : ""}${ctx}`);
+};
+
 export const stream = {
   write: (message: string) => {
     logger.info(message.trim());

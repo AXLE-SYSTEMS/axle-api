@@ -86,6 +86,7 @@ export enum PurposeEnum {
   TRANSFER = "TRANSFER",
   CARDS = "CARDS",
   ESIM = "ESIM",
+  CRYPTO = "CRYPTO",
   REFER_AND_EARN = "REFER AND EARN",
 }
 
@@ -104,6 +105,7 @@ export enum VendorEnum {
   VITALSWAP = "vitalswap",
   BLAAC = "blaac",
   SUDO = "sudo",
+  QUIDAX = "quidax",
 }
 
 export enum CardVariantEnum {

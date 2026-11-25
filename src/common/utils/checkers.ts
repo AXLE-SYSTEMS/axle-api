@@ -116,7 +116,7 @@ export const runCheck = async (options: {
 
 // Axle coins earned per purchase of a service: the flat `services[service]`
 // value from settings. Returns 0 when the config isn't in settings yet.
-const axleCoinsFor = async (service: AxleCoinService) => {
+export const axleCoinsFor = async (service: AxleCoinService) => {
   const settings = await retrieveSettings(`${cacheKey.SETTINGS}:FULL`);
   const config = settings?.axleCoins;
 

@@ -18,3 +18,5 @@ export * from "./beneficiary.interface"
 export * from "./data.interface"
 export * from "./blaac.interface"
 export * from "./sudo.interface"
+
+export * from "./quidax.interface"

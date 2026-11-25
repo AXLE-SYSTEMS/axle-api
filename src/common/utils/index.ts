@@ -14,3 +14,5 @@ export * from "./super-query";
 export * from "./nationality";
 export * from "./kyc";
 export * from "./s3-client-upload";
+
+export * from "./crypto";

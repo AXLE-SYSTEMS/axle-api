@@ -8,6 +8,7 @@ import {
   processTransactionScore,
   processKycComplete,
   processStaticAccount,
+  recoverSwaps,
   uploadImageToDigitalOcean,
 } from "@/job";
 import { sendEmail } from "@/provider";
@@ -54,6 +55,8 @@ export const mainWorker = new Worker<TJobData>(
         return await processBadge(job.data);
       case "PROCESS_KYC_COMPLETE":
         return await processKycComplete(job.data);
+      case "RECOVER_SWAP":
+        return await recoverSwaps();
       default:
         //TODO:  Add monitor in the future
         logger.error(`Unknown job type: ${type}`);

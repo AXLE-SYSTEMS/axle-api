@@ -6,6 +6,7 @@ import type {
   ITransactionScoreJob,
   IKycCompleteJob,
   IProcessStaticAccount,
+  IRecoverSwap,
 } from "@/job";
 import type { ISaveBeneficiaryJob, ISendMail } from "../interface";
 import type { IUploadImageToDigitalOceanJob } from "../interface";
@@ -22,7 +23,8 @@ export type JOB_TYPE =
   | "PROCESS_REFERRAL_JOIN"
   | "PROCESS_TRANSACTION_SCORE"
   | "PROCESS_BADGE"
-  | "PROCESS_KYC_COMPLETE";
+  | "PROCESS_KYC_COMPLETE"
+  | "RECOVER_SWAP";
 
 export type TJobData =
   | ISendMail
@@ -34,7 +36,8 @@ export type TJobData =
   | IReferralJoinJob
   | ITransactionScoreJob
   | IBadgeJob
-  | IKycCompleteJob;
+  | IKycCompleteJob
+  | IRecoverSwap;
 
 export const cacheKey = {
   SETTINGS: "settings",
@@ -66,7 +69,24 @@ export const TxnDesc = {
   nairaCardTermination: "Naira card termination",
   rewardTransfer: "Reward transfer to wallet",
   axleCoinsSwap: "Axle coins swap",
+  cryptoDeposit: "Crypto deposit",
+  cryptoSwapCredit: "Crypto swap credit",
+  cryptoSwapDebit: "Crypto swap debit",
+  cryptoWithdrawal: "Crypto withdrawal",
 };
+
+// Quidax's own handle for the main (parent) account, used in API paths
+export const QUIDAX_MAIN_ACCOUNT = "me";
+
+// Stages a crypto swap's debit transaction moves through (meta.swapStage).
+// DEBITED -> CREDIT_CREATED -> NOTIFIED. Each stage is persisted before the
+// next one runs, so a replayed webhook resumes from the last completed stage.
+export const SwapStage = {
+  DEBITED: "DEBITED",
+  CREDIT_CREATED: "CREDIT_CREATED",
+  NOTIFIED: "NOTIFIED",
+  FAILED: "FAILED",
+} as const;
 
 // ISO 8583 response codes Sudo expects back from an authorization.request
 export const SudoAuthCode = {

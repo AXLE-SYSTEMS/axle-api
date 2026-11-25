@@ -7,3 +7,4 @@ export * from "./process-referral-join";
 export * from "./process-badge";
 export * from "./process-transaction-score";
 export * from "./process-kyc-complete";
+export * from "./recover-swap";

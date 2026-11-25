@@ -37,6 +37,18 @@ const registerRepeatableJobs = async () => {
       opts: { removeOnComplete: true, removeOnFail: { count: 0 } },
     },
   );
+
+  // Resume crypto swaps that never reached NOTIFIED (lost webhook, restart,
+  // a step that threw). Idempotent, so a tick that overlaps the last is safe.
+  await mainQueue.upsertJobScheduler(
+    "recover-swap",
+    { every: 3 * 60 * 1000 }, // every 3 minutes
+    {
+      name: "RECOVER_SWAP",
+      data: { type: "RECOVER_SWAP" },
+      opts: { removeOnComplete: true, removeOnFail: { count: 0 } },
+    },
+  );
 };
 
 export { mainQueue, mainQueueEvent, registerRepeatableJobs };

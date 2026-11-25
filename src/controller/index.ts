@@ -12,3 +12,4 @@ export * from "./upload";
 export * from "./multicurrency";
 export * from "./money-transfer";
 export * from "./beneficiary";
+export * from "./wallet";
