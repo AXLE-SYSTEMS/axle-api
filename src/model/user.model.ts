@@ -3,7 +3,7 @@ import {
   BadgeEnum,
   computeChatIdentity,
   PurposeEnum,
-  CryptoCurrencyEnum,
+  attachCryptoSetup,
   deleteFields,
   FiatCurrencyEnum,
   GenderEnum,
@@ -32,15 +32,6 @@ const FiatAccountSchema = new Schema(
   { _id: false },
 );
 
-const CryptoAccountSchema = new Schema(
-  {
-    address: { type: String, required: true, trim: true },
-    network: { type: String, required: true, trim: true },
-    provider: { type: String, trim: true },
-  },
-  { _id: false },
-);
-
 const currencyWallet = (accountSchema: Schema) =>
   new Schema(
     {
@@ -56,7 +47,37 @@ const currencyWallet = (accountSchema: Schema) =>
   );
 
 const FiatCurrencyWalletSchema = currencyWallet(FiatAccountSchema);
-const CryptoCurrencyWalletSchema = currencyWallet(CryptoAccountSchema);
+
+// One deposit address and balance per crypto currency. `reference` is the
+// provider's reference for the address and is never sent to clients.
+const CryptoSchema = new Schema({
+  usdt: {
+    address: String,
+    network: String,
+    currency: String,
+    reference: {
+      select: false,
+      type: String,
+    },
+    balance: {
+      type: Number,
+      default: 0,
+    },
+  },
+  usdc: {
+    address: String,
+    network: String,
+    currency: String,
+    reference: {
+      select: false,
+      type: String,
+    },
+    balance: {
+      type: Number,
+      default: 0,
+    },
+  },
+});
 
 const WalletSchema = new Schema(
   {
@@ -68,12 +89,7 @@ const WalletSchema = new Schema(
         { type: FiatCurrencyWalletSchema, default: () => ({}) },
       ]),
     ),
-    crypto: Object.fromEntries(
-      Object.values(CryptoCurrencyEnum).map((currency) => [
-        currency,
-        { type: CryptoCurrencyWalletSchema, default: () => ({}) },
-      ]),
-    ),
+    crypto: CryptoSchema,
   },
   { _id: false },
 );
@@ -312,8 +328,10 @@ const userSchema = new Schema<IUserDocument>(
 // objects that bypass this — those paths strip explicitly instead.
 const hideSensitiveFields = (doc: any, ret: Record<string, any>) => {
   delete ret.__v;
-  // chatIdentity isn't a schema path, so carry it over from the document
+  // chatIdentity and cryptoSetup aren't schema paths, so carry them over from
+  // the document
   if (doc?.chatIdentity !== undefined) ret.chatIdentity = doc.chatIdentity;
+  if (doc?.cryptoSetup !== undefined) ret.cryptoSetup = doc.cryptoSetup;
   return deleteFields(ret, SENSITIVE_USER_FIELDS);
 };
 
@@ -385,6 +403,15 @@ const attachChatIdentity = (docs: any) => {
 
 userSchema.post("save", (doc) => attachChatIdentity(doc));
 userSchema.post(/^find/, (docs) => attachChatIdentity(docs));
+
+// cryptoSetup says, per crypto currency, whether the user already has an account
+// with its enabled provider. Computed from settings, never stored.
+userSchema.post("save", async function (doc) {
+  await attachCryptoSetup(doc);
+});
+userSchema.post(/^find/, async function (docs) {
+  await attachCryptoSetup(docs);
+});
 
 userSchema.set("toJSON", { transform: hideSensitiveFields });
 userSchema.set("toObject", { transform: hideSensitiveFields });

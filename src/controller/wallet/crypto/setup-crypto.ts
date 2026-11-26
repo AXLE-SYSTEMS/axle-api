@@ -51,8 +51,8 @@ export const setupCrypto = catchAsync(async (req, res) => {
 
   const { data, error } = await quidaxSubAccount({
     email: encryptQuidaxEmail(user.email),
-    first_name: user.firstName,
-    last_name: user.lastName,
+    first_name: user.kyc?.bvn?.details?.firstName ??  user.kyc?.nin?.details?.firstName ??  user.kyc?.passport?.details?.firstName ?? user.firstName,
+    last_name: user.kyc?.bvn?.details?.lastName ??  user.kyc?.nin?.details?.lastName ??  user.kyc?.passport?.details?.lastName ?? user.lastName,
   });
 
   if (error || !data) {

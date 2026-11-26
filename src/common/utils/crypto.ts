@@ -1,15 +1,20 @@
 import type { ClientSession } from "mongoose";
-import { User, type IUserDocument } from "@/model";
+import { Settings, User, type IUserDocument } from "@/model";
 import { cacheKey } from "../constant";
-import { CryptoCurrencyEnum, FiatCurrencyEnum, WalletStatusEnum } from "../enum";
+import { CryptoCurrencyEnum, FiatCurrencyEnum } from "../enum";
 import type {
   AxleCoinService,
+  IQuidaxPaymentAddressData,
   IQuidaxWithdrawalFeeData,
   IQuidaxWithdrawalFeeTier,
+  ISettings,
+  TCryptoWalletKey,
 } from "../interface";
 import AppError from "./app-error";
+import { getCache } from "./cache";
 import { axleCoinsFor } from "./checkers";
 import { decryptData, encryptData } from "./encryption";
+import { logger } from "./logger";
 import { retrieveSettings } from "./settings";
 
 // Currencies a swap can start or end in: the NGN wallet plus the crypto wallets
@@ -48,19 +53,11 @@ export const currencyPrecision = (currency: string, amount: number): number => {
 // Settings
 // ---------------------------------------------------------------------------
 
-// Resolves the enabled provider for a crypto option (e.g. "usdt") and, when an
-// operation is given, confirms that operation is switched on. Returns null when
-// crypto, the option, the operation, or every provider is disabled.
-export const cryptoServiceCheck = async (
+const resolveCryptoService = (
+  settings: ISettings,
   option: string,
   operation?: "deposit" | "withdraw" | "swap",
 ) => {
-  const settings = await retrieveSettings(`${cacheKey.SETTINGS}:FULL`);
-
-  if (!settings) {
-    throw new AppError("Service not available");
-  }
-
   const cryptoSettings = settings.crypto;
 
   if (!cryptoSettings?.enabled) return null;
@@ -88,12 +85,67 @@ export const cryptoServiceCheck = async (
   };
 };
 
+// Resolves the enabled provider for a crypto option (e.g. "usdt") and, when an
+// operation is given, confirms that operation is switched on. Returns null when
+// crypto, the option, the operation, or every provider is disabled.
+export const cryptoServiceCheck = async (
+  option: string,
+  operation?: "deposit" | "withdraw" | "swap",
+) => {
+  const settings = await retrieveSettings(`${cacheKey.SETTINGS}:FULL`);
+
+  if (!settings) {
+    throw new AppError("Service not available");
+  }
+
+  return resolveCryptoService(settings, option, operation);
+};
+
+// Sets `cryptoSetup` on user documents read from or saved to the database:
+// { usdt, usdc }, true when the user has an account with that currency's enabled
+// provider. Documents loaded without `identifier` are skipped.
+export const attachCryptoSetup = async (docs: any) => {
+  const users = [docs].flat().filter((doc) => doc?.identifier);
+
+  if (!users.length) return;
+
+  try {
+    // Reads only: this runs inside user queries, so a cache miss must not
+    // rebuild the settings document the way retrieveSettings does
+    const settings =
+      (await getCache<ISettings>(`${cacheKey.SETTINGS}:FULL`)) ??
+      (await Settings.findOne().lean<ISettings>());
+
+    if (!settings) return;
+
+    const services = Object.values(CryptoCurrencyEnum).map((currency) => ({
+      key: currency.toLowerCase(),
+      name: resolveCryptoService(settings, currency)?.name,
+    }));
+
+    for (const user of users) {
+      user.cryptoSetup = Object.fromEntries(
+        services.map(({ key, name }) => [
+          key,
+          Boolean(name && user.identifier[name]),
+        ]),
+      );
+    }
+  } catch (error) {
+    // A settings outage must not fail the user query itself
+    logger.error(`Unable to compute cryptoSetup: ${(error as Error).message}`);
+  }
+};
+
 // ---------------------------------------------------------------------------
 // Wallets
 // ---------------------------------------------------------------------------
 
 const isNgn = (currency: string) =>
   currency.toUpperCase() === FiatCurrencyEnum.NGN;
+
+export const cryptoWalletKey = (currency: string) =>
+  currency.toLowerCase() as TCryptoWalletKey;
 
 // Mongo path of the balance a swap currency lives in. NGN is the user's fiat
 // wallet; everything else must be a crypto wallet axle supports.
@@ -106,7 +158,7 @@ export const walletBalanceField = (currency: string) => {
     throw new AppError(`${upper} wallet is not supported`);
   }
 
-  return `wallet.crypto.${upper}.balance`;
+  return `wallet.crypto.${cryptoWalletKey(upper)}.balance`;
 };
 
 export const walletBalance = (user: IUserDocument, currency: string) => {
@@ -116,7 +168,7 @@ export const walletBalance = (user: IUserDocument, currency: string) => {
     return user.wallet?.fiat?.[FiatCurrencyEnum.NGN]?.balance ?? 0;
   }
 
-  return user.wallet?.crypto?.[upper as CryptoCurrencyEnum]?.balance ?? 0;
+  return user.wallet?.crypto?.[cryptoWalletKey(upper)]?.balance ?? 0;
 };
 
 export const cryptoWalletCheck = (
@@ -196,22 +248,27 @@ export const creditWallet = async (option: {
   );
 };
 
-// Records a deposit address on the user's crypto wallet, once per network, and
-// marks the wallet GENERATED. Atomic: the `$ne` guard makes a second call for
-// the same network a no-op. Returns the updated user, or null when the network
-// was already stored.
-export const saveCryptoAccount = async (
+// Saves the user's deposit address on the crypto wallet, replacing any previous
+// one. Returns the updated user.
+export const saveCryptoAddress = async (
   userId: unknown,
   currency: string,
-  account: { address: string; network: string; provider: string },
+  data: Pick<
+    IQuidaxPaymentAddressData,
+    "address" | "reference" | "network" | "currency"
+  >,
 ) => {
-  const base = `wallet.crypto.${currency.toUpperCase()}`;
+  const base = `wallet.crypto.${cryptoWalletKey(currency)}`;
 
-  return await User.findOneAndUpdate(
-    { _id: userId, [`${base}.accounts.network`]: { $ne: account.network } },
+  return await User.findByIdAndUpdate(
+    userId,
     {
-      $push: { [`${base}.accounts`]: account },
-      $set: { [`${base}.status`]: WalletStatusEnum.GENERATED },
+      $set: {
+        [`${base}.address`]: data.address,
+        [`${base}.reference`]: data.reference,
+        [`${base}.network`]: data.network,
+        [`${base}.currency`]: data.currency,
+      },
     },
     { new: true },
   );

@@ -3,14 +3,13 @@ import {
   cryptoParamSchema,
   cryptoServiceCheck,
   deleteFields,
-  saveCryptoAccount,
+  saveCryptoAddress,
   sendResponse,
   SENSITIVE_USER_FIELDS,
   validateRequestPayload,
   VendorEnum,
 } from "@/common";
 import { catchAsync } from "@/middleware";
-import { User } from "@/model";
 import { quidaxFetchPaymentAddress } from "@/provider";
 
 // Fetches the user's deposit address on the wallet's default network, saves it
@@ -53,12 +52,7 @@ export const cryptoAddress = catchAsync(async (req, res) => {
 
   if (error || !data) throw new AppError("Failed to fetch crypto address");
 
-  const updatedUser =
-    (await saveCryptoAccount(user._id, currency, {
-      address: data.address,
-      network: data.network,
-      provider: VendorEnum.QUIDAX,
-    })) ?? (await User.findById(user._id));
+  const updatedUser = await saveCryptoAddress(user._id, currency, data);
 
   if (!updatedUser) throw new AppError("Provider not supported");
 

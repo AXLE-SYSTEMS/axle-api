@@ -6,7 +6,6 @@ import {
   decryptQuidaxEmail,
   ENVIRONMENT,
   ErrorLevelEnum,
-  FiatCurrencyEnum,
   generateRequestID,
   lockSession,
   logger,
@@ -18,6 +17,7 @@ import {
   SwapStage,
   TxnDesc,
   VendorEnum,
+  walletBalance,
   type IQuidaxCryptoDepositData,
   type IQuidaxDepositSuccessfulWebhook,
   type IQuidaxSwapTransactionWebhook,
@@ -150,10 +150,7 @@ export const completeCryptoDeposit = async (option: {
         throw new AppError("User not found during wallet credit");
       }
 
-      const finalBalance =
-        updatedUser.wallet?.crypto?.[
-          currency.toUpperCase() as CryptoCurrencyEnum
-        ]?.balance ?? 0;
+      const finalBalance = walletBalance(updatedUser, currency);
 
       await Transaction.updateOne(
         { _id: transactionId },
@@ -262,7 +259,7 @@ export const depositSuccessful = async (
   const convertedBalance = Number(deposit.wallet.converted_balance);
   const rate = cryptoBalance > 0 ? convertedBalance / cryptoBalance : 0;
 
-  const wallet = user.wallet?.crypto?.[currency.toUpperCase() as CryptoCurrencyEnum];
+  const balance = walletBalance(user, currency);
   const reference = generateRequestID();
   const upper = currency.toUpperCase();
 
@@ -283,8 +280,8 @@ export const depositSuccessful = async (
     status: StatusEnum.PROCESSING,
     settlement: 0,
     requestPayload: asContext(payload),
-    initialBalance: wallet?.balance ?? 0,
-    finalBalance: wallet?.balance ?? 0,
+    initialBalance: balance,
+    finalBalance: balance,
     view: {
       reference,
       currency: upper,
@@ -603,8 +600,7 @@ export const withdrawRejected = async (
     { _id: transaction._id },
     {
       $set: {
-        finalBalance:
-          user.wallet?.crypto?.[currency as CryptoCurrencyEnum]?.balance ?? 0,
+        finalBalance: walletBalance(user, currency),
       },
     },
   );
@@ -710,11 +706,7 @@ export const swapTransactionCompleted = async (
             );
           }
 
-          const finalBalance =
-            toCurrency.toUpperCase() === FiatCurrencyEnum.NGN
-              ? (creditedUser.wallet.fiat[FiatCurrencyEnum.NGN]?.balance ?? 0)
-              : (creditedUser.wallet.crypto?.[toCurrency as CryptoCurrencyEnum]
-                  ?.balance ?? 0);
+          const finalBalance = walletBalance(creditedUser, toCurrency);
 
           const creditPayload: ITransactionPayload = {
             user: txn.user as unknown as string,
@@ -855,14 +847,9 @@ const unwindSwap = async (
     return;
   }
 
-  const refunded =
-    fromCurrency.toUpperCase() === FiatCurrencyEnum.NGN
-      ? (user.wallet.fiat[FiatCurrencyEnum.NGN]?.balance ?? 0)
-      : (user.wallet.crypto?.[fromCurrency as CryptoCurrencyEnum]?.balance ?? 0);
-
   await Transaction.updateOne(
     { _id: txn._id },
-    { $set: { finalBalance: refunded } },
+    { $set: { finalBalance: walletBalance(user, fromCurrency) } },
   );
 
   sendNotificationEmail(

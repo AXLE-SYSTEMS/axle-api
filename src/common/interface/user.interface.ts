@@ -21,11 +21,17 @@ export interface IFiatAccount {
   routing?: string
 }
 
-export interface ICryptoAccount {
-  address: string;
-  network: string;
-  provider?: string;
+export interface ICryptoWallet {
+  address?: string;
+  network?: string;
+  currency?: string;
+  // select: false on the schema
+  reference?: string;
+  balance: number;
 }
+
+// Crypto wallets are keyed by the lowercase currency code: usdt, usdc
+export type TCryptoWalletKey = Lowercase<`${CryptoCurrencyEnum}`>;
 
 export interface ICurrencyWallet<TAccount> {
   balance: number;
@@ -37,7 +43,8 @@ export interface IWallet {
   axleCoins: number;
   reward: number;
   fiat: Record<FiatCurrencyEnum, ICurrencyWallet<IFiatAccount>>;
-  crypto: Record<CryptoCurrencyEnum, ICurrencyWallet<ICryptoAccount>>;
+  // Unset until the user gets their first address or credit
+  crypto?: Partial<Record<TCryptoWalletKey, ICryptoWallet>>;
 }
 
 export interface IKycDetailSchema {
@@ -123,6 +130,8 @@ export interface IUser {
   kyc: IKycSchema;
   isDeleted?: boolean;
   chatIdentity?: string;
+  // Derived from settings and identifier, never stored
+  cryptoSetup?: Record<string, boolean>;
 }
 
 export interface IUserIdentifier {

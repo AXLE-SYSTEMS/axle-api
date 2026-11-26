@@ -2,7 +2,6 @@ import {
   AppError,
   cryptoNetworkParamSchema,
   cryptoServiceCheck,
-  saveCryptoAccount,
   sendResponse,
   validateRequestPayload,
   VendorEnum,
@@ -50,13 +49,6 @@ export const cryptoAddressByNetwork = catchAsync(async (req, res) => {
   const { data, error } = response;
 
   if (error || !data) throw new AppError("Failed to fetch crypto address");
-
-  // Remember the address on the wallet (once per network)
-  await saveCryptoAccount(user._id, currency, {
-    address: data.address,
-    network: data.network,
-    provider: VendorEnum.QUIDAX,
-  });
 
   return sendResponse(res, 200, "Crypto address fetched", {
     address: data.address,

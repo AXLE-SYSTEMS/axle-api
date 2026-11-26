@@ -128,7 +128,7 @@ export const SENSITIVE_BENEFICIARY_FIELDS = "+createdBy +isDeleted";
 
 // Single source of truth for user fields that must never reach an API response.
 export const SENSITIVE_USER_FIELDS =
-  "+passcode +pin +jti +referredBy +messageToken +isDeleted +__v +kyc.bvn.details +kyc.bvn.identifier +kyc.nin.details +kyc.nin.identifier +kyc.passport.details +kyc.passport.identifier +badge.services";
+  "+passcode +pin +jti +referredBy +messageToken +isDeleted +__v +kyc.bvn.details +kyc.bvn.identifier +kyc.nin.details +kyc.nin.identifier +kyc.passport.details +kyc.passport.identifier +badge.services +wallet.crypto.usdt.reference +wallet.crypto.usdc.reference";
 
 export interface IApiResponse<T = null> {
   data?: T;
