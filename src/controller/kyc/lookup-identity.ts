@@ -62,7 +62,6 @@ export const lookupIdentity = catchAsync(async (req, res) => {
     }
     const data = response.data;
 
-    console.log(data);
 
     if (!data.firstName || !data.lastName || !data.dateOfBirth) {
       throw new AppError(

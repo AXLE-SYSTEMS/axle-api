@@ -26,10 +26,13 @@ export const processStaticAccount = async (
   const { identifier, user, dob } = data;
   const outputDob = format(new Date(dob!), "dd-MM-yyyy");
 
+  console.log("started");
+
   const { phone, email, _id, kyc } = user!;
 
   const externalReference = generateRequestID();
 
+  console.log("externalReference", externalReference);
   const response = await safehavenSubAccount({
     phoneNumber: safeDecryptData(kyc?.bvn?.details?.phoneNumber || "") || phone,
     externalReference,
@@ -44,6 +47,8 @@ export const processStaticAccount = async (
     dateOfBirth: String(outputDob),
     booleanMatch: true,
   });
+
+  console.log("response", response);
 
   if (!response?.data || response?.error) return;
 
@@ -69,6 +74,8 @@ export const processStaticAccount = async (
     },
     { new: true },
   );
+
+  console.log("updatedUser", updatedUser);
 
   if (updatedUser) {
     createJob({

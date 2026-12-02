@@ -1,4 +1,10 @@
-import { connectDb, ENVIRONMENT, IS_DEVELOPMENT, logger, stream } from "@/common";
+import {
+  connectDb,
+  ENVIRONMENT,
+  IS_DEVELOPMENT,
+  logger,
+  stream,
+} from "@/common";
 import compression from "compression";
 import cookieParser from "cookie-parser";
 import cors from "cors";
