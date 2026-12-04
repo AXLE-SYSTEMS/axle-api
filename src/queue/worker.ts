@@ -1,6 +1,7 @@
 import { logger, redis, type JOB_TYPE, type TJobData } from "@/common";
 import {
   autosaveBeneficiary,
+  convertHeic,
   generateMultiCurrency,
   processBadge,
   processReferralBonus,
@@ -41,6 +42,8 @@ export const mainWorker = new Worker<TJobData>(
         return await processStaticAccount(job.data);
       case "UPLOAD_IMAGE_TO_DIGITAL_OCEAN":
         return await uploadImageToDigitalOcean(job.data);
+      case "CONVERT_HEIC":
+        return await convertHeic(job.data);
       case "GENERATE_MULTICURRENCY_ACCOUNT":
         return await generateMultiCurrency();
       case "SAVE_BENEFICIARY":

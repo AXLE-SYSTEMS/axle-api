@@ -2,7 +2,7 @@ import type { TJobData } from "@/common";
 import { mainQueue } from "./queue";
 
 export const createJob = async <T extends TJobData>(job: T) => {
-  await mainQueue
+  return mainQueue
     .add(job.type, job, {
       delay: job.delay,
       priority: job.priority,
@@ -13,5 +13,6 @@ export const createJob = async <T extends TJobData>(job: T) => {
     .catch((err) => {
       //TODO: Add monitor in the future
       console.error(err);
+      return undefined;
     });
 };

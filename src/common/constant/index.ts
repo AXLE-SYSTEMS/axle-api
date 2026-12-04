@@ -7,6 +7,7 @@ import type {
   IKycCompleteJob,
   IProcessStaticAccount,
   IRecoverSwap,
+  IConvertHeicJob,
 } from "@/job";
 import type { ISaveBeneficiaryJob, ISendMail } from "../interface";
 import type { IUploadImageToDigitalOceanJob } from "../interface";
@@ -24,7 +25,8 @@ export type JOB_TYPE =
   | "PROCESS_TRANSACTION_SCORE"
   | "PROCESS_BADGE"
   | "PROCESS_KYC_COMPLETE"
-  | "RECOVER_SWAP";
+  | "RECOVER_SWAP"
+  | "CONVERT_HEIC";
 
 export type TJobData =
   | ISendMail
@@ -37,7 +39,8 @@ export type TJobData =
   | ITransactionScoreJob
   | IBadgeJob
   | IKycCompleteJob
-  | IRecoverSwap;
+  | IRecoverSwap
+  | IConvertHeicJob;
 
 export const cacheKey = {
   SETTINGS: "settings",

@@ -1,6 +1,7 @@
 export * from "./process-static-account";
 export * from "./generate-multicurrency";
 export * from "./upload-image-to-digital-ocean";
+export * from "./convert-heic";
 export * from "./autosave-beneficiary";
 export * from "./process-referral-bonus";
 export * from "./process-referral-join";
