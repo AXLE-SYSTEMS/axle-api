@@ -12,7 +12,6 @@ import express, { type Express } from "express";
 import helmet from "helmet";
 import morgan from "morgan";
 import { errorHandler } from "./middleware";
-import { generateSafehavenAssertion } from "./provider/safehaven/assertion.safehaven";
 import { mainWorker, registerRepeatableJobs } from "./queue";
 import {
   adminRouter,
@@ -76,8 +75,6 @@ app.use(
 const PORT = ENVIRONMENT.APP.PORT;
 const APP_NAME = ENVIRONMENT.APP.NAME;
 await connectDb();
-
-console.log("Safe Haven client assertion:", await generateSafehavenAssertion());
 
 const server = app.listen(PORT, async () => {
   logger.info(`Server running on port ${PORT}`);
