@@ -1,16 +1,17 @@
 import type { Model } from "mongoose";
-import { User, type IUserDocument } from "@/model";
+import { Admin, User, type IUserDocument } from "@/model";
+import type { IAdmin } from "./admin.interface";
 
 export enum AccessTypeEnum {
   USER = "USER",
-  // ADMIN = "ADMIN",
+  ADMIN = "ADMIN",
 }
 
 export type TUser = IUserDocument;
 
 interface ModelRegistry {
   USER: IUserDocument;
-  // ADMIN: IAdmin;
+  ADMIN: IAdmin;
   // MERCHANT: IMerchant;
   // Add more models here
 }
@@ -21,6 +22,7 @@ type ModelMap = {
 
 const models = {
   USER: User as Model<ModelRegistry[AccessTypeEnum.USER]>,
+  ADMIN: Admin as Model<ModelRegistry[AccessTypeEnum.ADMIN]>,
 } as ModelMap;
 
 //Retrieve a mongoose model based on the model name.

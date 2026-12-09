@@ -133,6 +133,10 @@ export const SENSITIVE_BENEFICIARY_FIELDS = "+createdBy +isDeleted";
 export const SENSITIVE_USER_FIELDS =
   "+passcode +pin +jti +referredBy +messageToken +isDeleted +__v +kyc.bvn.details +kyc.bvn.identifier +kyc.nin.details +kyc.nin.identifier +kyc.passport.details +kyc.passport.identifier +badge.services +wallet.crypto.usdt.reference +wallet.crypto.usdc.reference";
 
+// Admin fields hidden by `select: false` on the model
+export const SENSITIVE_ADMIN_FIELDS =
+  "+password +jti +twoFA.secret +twoFA.verificationTime +invitation.code +isDeleted";
+
 export interface IApiResponse<T = null> {
   data?: T;
   error?: Record<string, any> | null;

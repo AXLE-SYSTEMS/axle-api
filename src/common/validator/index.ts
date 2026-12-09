@@ -1,5 +1,6 @@
 export * from "./otp.validator";
 export * from "./auth.validator";
+export * from "./admin.validator";
 export * from "./bills.validator";
 export * from "./giftcard.validator";
 export * from "./card.validator";

@@ -6,6 +6,9 @@ export const ENVIRONMENT = {
     EMAIL: Bun.env.EMAIL,
     ENCRYPT: Bun.env.ENCRYPT,
     ENCRYPT_IV: Bun.env.ENCRYPT_IV,
+    // Admin dashboard base URL, used in invite links. Optional so a missing
+    // value only breaks admin invites, not server start.
+    ADMIN_URL: Bun.env.ADMIN_URL ?? "",
   },
   PROXY: {
     QUOTA_GUARD_URL: Bun.env.QUOTAGUARDSTATIC_URL,

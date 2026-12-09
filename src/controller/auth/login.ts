@@ -11,7 +11,8 @@ import {
 } from "@/common";
 import { catchAsync } from "@/middleware";
 
-export const login = (accessType: AccessTypeEnum) =>
+// Passcode login for customers. Admins use password login (./admin-login.ts).
+export const login = (accessType: AccessTypeEnum.USER) =>
   catchAsync(async (req, res) => {
     const { email, passcode: rawPasscode } = await validateRequestPayload(
       req.body,

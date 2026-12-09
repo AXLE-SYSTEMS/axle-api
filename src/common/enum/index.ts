@@ -30,8 +30,44 @@ export enum CryptoCurrencyEnum {
 
 export enum OtpContextEnum {
   RESET_PASSCODE = "RESET_PASSCODE",
+  // Admin password reset
+  RESET_PASSWORD = "RESET_PASSWORD",
   VERIFY_EMAIL = "VERIFY_EMAIL",
   RESET = "RESET_PIN",
+}
+
+export enum AdminRoleEnum {
+  ADMIN = "ADMIN",
+  SUPER_ADMIN = "SUPER_ADMIN",
+  OPERATION = "OPERATION",
+  SUPPORT = "SUPPORT",
+}
+
+// SUPER_ADMIN bypasses these (see permissionGuard)
+export enum AdminPermissionEnum {
+  READ_DASHBOARD = "read:dashboard",
+  READ_USER = "read:user",
+  READ_CARD = "read:card",
+  READ_TRANSACTION = "read:transaction",
+  READ_AUDIT_LOG = "read:auditLog",
+  READ_TEAM = "read:team",
+  READ_MERCHANT = "read:merchant",
+  READ_BUSINESS = "read:business",
+  READ_SETTING = "read:setting",
+  READ_CAMPAIGN = "read:campaign",
+  READ_NOTIFICATION = "read:notification",
+  UPDATE_USER = "update:user",
+  UPDATE_CARD = "update:card",
+  UPDATE_BUSINESS = "update:business",
+  UPDATE_PERMISSION = "update:permission",
+  READ_KYC = "read:kyc",
+  READ_VOUCHER = "read:voucher",
+  UPDATE_VOUCHER = "update:voucher",
+}
+
+// Only authenticator-app (TOTP) 2FA is supported
+export enum TwoFactorTypeEnum {
+  APP = "APP",
 }
 
 export enum GloesimPackageTypeEnum {

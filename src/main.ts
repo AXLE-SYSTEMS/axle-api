@@ -12,8 +12,15 @@ import express, { type Express } from "express";
 import helmet from "helmet";
 import morgan from "morgan";
 import { errorHandler } from "./middleware";
+import { generateSafehavenAssertion } from "./provider/safehaven/assertion.safehaven";
 import { mainWorker, registerRepeatableJobs } from "./queue";
-import { hookRouter, otpRouter, uploadRouter, userRouter } from "./router";
+import {
+  adminRouter,
+  hookRouter,
+  otpRouter,
+  uploadRouter,
+  userRouter,
+} from "./router";
 
 let ALLOWED_ORIGINS = [] as string[] | boolean;
 
@@ -70,6 +77,8 @@ const PORT = ENVIRONMENT.APP.PORT;
 const APP_NAME = ENVIRONMENT.APP.NAME;
 await connectDb();
 
+console.log("Safe Haven client assertion:", await generateSafehavenAssertion());
+
 const server = app.listen(PORT, async () => {
   logger.info(`Server running on port ${PORT}`);
   logger.info(`Environment: ${ENVIRONMENT.APP.ENV}`);
@@ -92,6 +101,7 @@ app.use("/api/v1/user", userRouter);
 app.use("/api/v1/otp", otpRouter);
 app.use("/api/v1/hook", hookRouter);
 app.use("/api/v1/upload", uploadRouter);
+app.use("/api/v1/admin", adminRouter);
 
 app.all("/*splat", (req, res) => {
   logger.error(

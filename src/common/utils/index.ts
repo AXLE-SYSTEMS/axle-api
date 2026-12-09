@@ -14,5 +14,9 @@ export * from "./super-query";
 export * from "./nationality";
 export * from "./kyc";
 export * from "./s3-client-upload";
+export * from "./request-meta";
+export * from "./onboarding";
+export * from "./template";
+export * from "./two-factor";
 
 export * from "./crypto";

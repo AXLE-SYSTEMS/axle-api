@@ -1,13 +1,17 @@
 import {
+  AccessTypeEnum,
   AppError,
   clearToken,
   ENVIRONMENT,
+  getCache,
   getModel,
+  setCache,
   tokenPair,
   verifyToken,
-  type AccessTypeEnum,
+  type IAdmin,
   type TUser,
 } from "@/common";
+import { isAfter } from "date-fns";
 import type { Request, Response } from "express";
 import { catchAsync } from "./catch-async";
 
@@ -16,17 +20,27 @@ declare global {
   namespace Express {
     interface Request {
       user?: TUser;
+      // Set by authGuard(AccessTypeEnum.ADMIN)
+      admin?: IAdmin;
       meta?: Record<string, any>;
       "x-access-time"?: number;
     }
   }
 }
 
+// An admin idle for longer than this must pass 2FA again
+const ADMIN_IDLE_SECONDS = 30 * 60;
+const adminIdleKey = (adminId: unknown) => `ADMIN_IDLE:${String(adminId)}`;
+
+// Start or extend the admin's activity window (also called after a 2FA verify)
+export const touchAdminSession = (adminId: unknown) =>
+  setCache(adminIdleKey(adminId), Date.now(), ADMIN_IDLE_SECONDS);
+
 const clear = async (
   req: Request,
   res: Response,
   accessType: AccessTypeEnum,
-  user?: TUser,
+  user?: TUser | IAdmin,
 ) => {
   // clear token
   clearToken(req, res, accessType);
@@ -35,6 +49,39 @@ const clear = async (
     { jti: "" },
     { new: true },
   );
+};
+
+// Admin-only session rules. Routes under /2fa/ are where the admin satisfies
+// the 2FA rules, so they skip them.
+const adminSessionCheck = async (
+  req: Request,
+  res: Response,
+  admin: IAdmin,
+) => {
+  if (admin.isDeleted) {
+    await clear(req, res, AccessTypeEnum.ADMIN, admin);
+    throw new AppError("Account deactivated. Please contact support", 401);
+  }
+
+  if (req.path.startsWith("/2fa/")) return;
+
+  // Every login must be followed by a successful 2FA verification...
+  const { verificationTime } = admin.twoFA ?? {};
+  const verifiedSinceLogin =
+    !!verificationTime &&
+    !!admin.lastLogin &&
+    !isAfter(admin.lastLogin, verificationTime);
+
+  // ...and again after a stretch of inactivity
+  const recentlyActive = !!(await getCache(adminIdleKey(admin._id)));
+
+  if (!verifiedSinceLogin || !recentlyActive) {
+    throw new AppError("2FA verification is required", 403, {
+      type: "2FA_REQUIRED",
+    });
+  }
+
+  await touchAdminSession(admin._id);
 };
 
 export const authGuard = (accessType: AccessTypeEnum) =>
@@ -69,6 +116,12 @@ export const authGuard = (accessType: AccessTypeEnum) =>
     if (verifiedRefreshToken?.jti !== user?.jti) {
       clear(req, res, accessType, user as TUser);
       throw new AppError("Invalid token. Session expired", 401);
+    }
+
+    if (accessType === AccessTypeEnum.ADMIN) {
+      const admin = user as unknown as IAdmin;
+      await adminSessionCheck(req, res, admin);
+      req.admin = admin;
     }
 
     // attach user to request
