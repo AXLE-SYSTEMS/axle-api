@@ -1,5 +1,11 @@
 import { Schema, model, type Model } from "mongoose";
-import { AdminRoleEnum, TwoFactorTypeEnum, type IAdmin } from "../common";
+import {
+  AdminRoleEnum,
+  deleteFields,
+  SENSITIVE_ADMIN_FIELDS,
+  TwoFactorTypeEnum,
+  type IAdmin,
+} from "../common";
 
 const TwoFASchema = new Schema(
   {
@@ -47,5 +53,15 @@ const AdminSchema = new Schema<IAdmin>(
   },
   { timestamps: true },
 );
+
+// authGuard loads every hidden field (password, jti, 2FA secret...), so strip
+// them whenever an admin document is serialized, e.g. by GET /me.
+const hideSensitiveFields = (_doc: unknown, ret: Record<string, any>) => {
+  delete ret.__v;
+  return deleteFields(ret, SENSITIVE_ADMIN_FIELDS);
+};
+
+AdminSchema.set("toJSON", { transform: hideSensitiveFields });
+AdminSchema.set("toObject", { transform: hideSensitiveFields });
 
 export const Admin: Model<IAdmin> = model<IAdmin>("Admin", AdminSchema);

@@ -2,10 +2,12 @@ import { AccessTypeEnum, AdminPermissionEnum } from "@/common";
 import {
   adminLogin,
   completeOnboarding,
+  logout,
   onboarding,
   resetPassword,
   verify2fa,
 } from "@/controller";
+import { currentUser } from "@/controller/user";
 import {
   authGuard,
   LOGIN_MAX_ATTEMPTS,
@@ -27,6 +29,11 @@ router.post("/auth/onboarding/complete", completeOnboarding);
 router.use(authGuard(access));
 // 2FA
 router.post("/2fa/verify", verify2fa(access));
+
+router.get("/logout", logout(access));
+
+// Users
+router.get("/me", currentUser(access));
 
 // Team
 router.post("/onboarding/:userType", permissionGuard(AdminPermissionEnum.READ_TEAM), onboarding);

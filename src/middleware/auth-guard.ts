@@ -52,7 +52,11 @@ const clear = async (
 };
 
 // Admin-only session rules. Routes under /2fa/ are where the admin satisfies
-// the 2FA rules, so they skip them.
+// the 2FA rules, and /logout must work for an unverified or idle admin, so
+// both skip them.
+const skipsAdmin2fa = (path: string) =>
+  path.startsWith("/2fa/") || path === "/logout";
+
 const adminSessionCheck = async (
   req: Request,
   res: Response,
@@ -63,7 +67,7 @@ const adminSessionCheck = async (
     throw new AppError("Account deactivated. Please contact support", 401);
   }
 
-  if (req.path.startsWith("/2fa/")) return;
+  if (skipsAdmin2fa(req.path)) return;
 
   // Every login must be followed by a successful 2FA verification...
   const { verificationTime } = admin.twoFA ?? {};
