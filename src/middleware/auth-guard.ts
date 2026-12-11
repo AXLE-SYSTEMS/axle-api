@@ -1,5 +1,6 @@
 import {
   AccessTypeEnum,
+  AccountStatusEnum,
   AppError,
   clearToken,
   ENVIRONMENT,
@@ -120,6 +121,22 @@ export const authGuard = (accessType: AccessTypeEnum) =>
     if (verifiedRefreshToken?.jti !== user?.jti) {
       clear(req, res, accessType, user as TUser);
       throw new AppError("Invalid token. Session expired", 401);
+    }
+
+    // Customers deactivated or suspended by an admin lose their session
+    if (accessType === AccessTypeEnum.USER) {
+      const customer = user as TUser;
+      if (customer.isDeleted) {
+        await clear(req, res, accessType, customer);
+        throw new AppError("Account deactivated. Please contact support", 401);
+      }
+      if (customer.status === AccountStatusEnum.SUSPENDED) {
+        await clear(req, res, accessType, customer);
+        throw new AppError(
+          "Your account has been suspended. Contact Support",
+          401,
+        );
+      }
     }
 
     if (accessType === AccessTypeEnum.ADMIN) {

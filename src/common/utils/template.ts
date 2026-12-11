@@ -67,3 +67,19 @@ export const loginLockedTemplate = ({
   <a href="mailto:${ENVIRONMENT.APP.EMAIL}">${ENVIRONMENT.APP.EMAIL}</a>.
 </p>
 `;
+
+// Short plain message to a customer, e.g. a selfie KYC decision
+export const quickMessageTemplate = ({
+  name = "there",
+  message,
+}: {
+  name?: string;
+  message: string;
+}) => `
+<h4>Hello ${toSentenceCase(name)},</h4>
+<p style="margin-top: 16px">${message}</p>
+<p style="margin-top: 24px; font-size: 13px">
+  Questions? Reach us at
+  <a href="mailto:${ENVIRONMENT.APP.EMAIL}">${ENVIRONMENT.APP.EMAIL}</a>.
+</p>
+`;

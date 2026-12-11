@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   AdminPermissionEnum,
   OtpContextEnum,
+  SelfieStatusEnum,
   TwoFactorTypeEnum,
 } from "../enum";
 
@@ -68,3 +69,46 @@ export const onboardingCompleteSchema = z
     password: passwordSchema,
   })
   .strip();
+
+export const changePasswordSchema = z
+  .object({
+    password: passwordSchema,
+    oldPassword: z.string().min(1, "Current password is required"),
+  })
+  .strip();
+
+const objectIdSchema = z
+  .string()
+  .trim()
+  .regex(/^[0-9a-fA-F]{24}$/, "Invalid id");
+
+export const mongooseIdSchema = z.object({ id: objectIdSchema });
+
+// Only a final decision is accepted. Setting NOT_SUBMITTED or PENDING would let
+// the user re-upload as a first submission and pay their referrer again.
+export const selfieReviewSchema = z.object({
+  id: objectIdSchema,
+  status: z.enum([SelfieStatusEnum.APPROVED, SelfieStatusEnum.REJECTED]),
+});
+
+// Same rules as signupSchema. Figur's restrictedServices is left out: axle has
+// no per-service restriction guard yet.
+export const adminUpdateUserSchema = z
+  .object({
+    firstName: z.string().trim().min(2, "First name is too short"),
+    middleName: z.string().trim().min(2, "Middle name is too short"),
+    lastName: z.string().trim().min(2, "Last name is too short"),
+    email: emailSchema(),
+    phone: z
+      .string()
+      .trim()
+      .min(7, "Phone number is too short")
+      .regex(/^\d+$/, "Phone must contain only numbers"),
+    dialCode: z
+      .string()
+      .trim()
+      .regex(/^\+\d{1,4}$/, "Dial code must look like +234"),
+  })
+  .partial()
+  .strip()
+  .refine((data) => Object.keys(data).length > 0, "Nothing to update");

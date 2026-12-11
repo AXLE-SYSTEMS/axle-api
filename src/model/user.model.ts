@@ -1,5 +1,6 @@
 import { Schema, model, type Document, type Model } from "mongoose";
 import {
+  AccountStatusEnum,
   BadgeEnum,
   computeChatIdentity,
   PurposeEnum,
@@ -316,6 +317,12 @@ const userSchema = new Schema<IUserDocument>(
       default: () => ({}),
     },
     kyc: KycSchema,
+    // Suspended users are logged out and blocked by login and authGuard
+    status: {
+      type: String,
+      enum: Object.values(AccountStatusEnum),
+      default: AccountStatusEnum.ACTIVE,
+    },
     isDeleted: { type: Boolean, default: false },
   },
   { timestamps: true },

@@ -70,6 +70,12 @@ export enum TwoFactorTypeEnum {
   APP = "APP",
 }
 
+// Customer account status, toggled by admins (GET /admin/user/suspend/:id)
+export enum AccountStatusEnum {
+  ACTIVE = "ACTIVE",
+  SUSPENDED = "SUSPENDED",
+}
+
 export enum GloesimPackageTypeEnum {
   DATA_ONLY = "DATA-ONLY",
   DATA_VOICE_SMS = "DATA-VOICE-SMS",

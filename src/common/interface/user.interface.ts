@@ -1,4 +1,5 @@
 import type {
+  AccountStatusEnum,
   BadgeEnum,
   PurposeEnum,
   CryptoCurrencyEnum,
@@ -128,6 +129,8 @@ export interface IUser {
     blockedReason?: string | null;
   };
   kyc: IKycSchema;
+  // Missing on users created before suspension existed: treat as ACTIVE
+  status?: AccountStatusEnum;
   isDeleted?: boolean;
   chatIdentity?: string;
   // Derived from settings and identifier, never stored

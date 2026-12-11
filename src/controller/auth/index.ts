@@ -8,3 +8,4 @@ export * from "./complete-onboarding";
 export * from "./invite-admin";
 export * from "./verify-2fa";
 export * from "./logout";
+export * from "./change-password";

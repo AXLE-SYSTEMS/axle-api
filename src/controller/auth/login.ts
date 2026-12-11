@@ -1,5 +1,6 @@
 import {
   AccessTypeEnum,
+  AccountStatusEnum,
   AppError,
   checkOnboarding,
   compareHash,
@@ -27,6 +28,14 @@ export const login = (accessType: AccessTypeEnum.USER) =>
     // doesn't reveal which accounts exist
     if (!user || !(await compareHash(rawPasscode, user.passcode))) {
       throw new AppError("Invalid email or passcode", 401);
+    }
+
+    // Checked after the passcode so these don't reveal which accounts exist
+    if (user.isDeleted) {
+      throw new AppError("Account deactivated. Please contact support", 401);
+    }
+    if (user.status === AccountStatusEnum.SUSPENDED) {
+      throw new AppError("Your account has been suspended. Contact Support", 401);
     }
 
     const jti = await tokenPair(req, res, { id: String(user._id) }, accessType);
