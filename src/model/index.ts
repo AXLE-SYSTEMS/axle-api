@@ -6,3 +6,4 @@ export * from "./beneficiary.model";
 export * from "./data-plan.model";
 export * from "./admin.model";
 export * from "./audit-log.model";
+export * from "./permission.model";

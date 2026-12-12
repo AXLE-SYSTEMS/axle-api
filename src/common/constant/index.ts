@@ -51,6 +51,7 @@ export const cacheKey = {
   GLOESIM_TOKEN_KEY: "gloesim-token",
   GLOESIM_COUNTRY_KEY: "gloesim-country",
   BLAAC_TOKEN_KEY: "blaac-token",
+  PERMISSION: "permission",
 };
 
 export const TxnDesc = {

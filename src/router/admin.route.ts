@@ -1,16 +1,24 @@
 import { AccessTypeEnum, AdminPermissionEnum } from "@/common";
 import {
+  adminCreateCard,
   adminLogin,
   adminUpdateUser,
   approveSelfie,
   backfillBvnImage,
+  cardBalance,
   changePassword,
   completeOnboarding,
+  createPermission,
+  deactivateTeam,
   deactivateUser,
+  getCards,
+  getPermission,
   logout,
   onboarding,
   resetPassword,
   suspendUser,
+  team,
+  updateTeam,
   userById,
   userFullKyc,
   users,
@@ -53,7 +61,19 @@ router.get("/user/suspend/:id", permissionGuard(AdminPermissionEnum.UPDATE_USER)
 router.get("/user/deactivate/:id", permissionGuard(AdminPermissionEnum.UPDATE_USER), deactivateUser);
 router.get("/user/full-kyc/:id", permissionGuard(AdminPermissionEnum.READ_KYC), userFullKyc);
 
+// Card
+router.post("/cards", permissionGuard(AdminPermissionEnum.READ_CARD), getCards);
+router.get("/card/balance/:cardId", permissionGuard(AdminPermissionEnum.READ_CARD), cardBalance);
+router.post("/card/create", permissionGuard(AdminPermissionEnum.UPDATE_CARD), adminCreateCard);
+
 // Team
 router.post("/onboarding/:userType", permissionGuard(AdminPermissionEnum.READ_TEAM), onboarding);
+router.post("/team", permissionGuard(AdminPermissionEnum.READ_TEAM), team);
+router.delete("/team/:id", permissionGuard(AdminPermissionEnum.READ_TEAM), deactivateTeam);
+router.patch("/team/:id", permissionGuard(AdminPermissionEnum.READ_TEAM), updateTeam);
+
+// Permission
+router.post("/permission", permissionGuard(AdminPermissionEnum.UPDATE_PERMISSION), createPermission);
+router.get("/permission", permissionGuard(AdminPermissionEnum.UPDATE_PERMISSION), getPermission);
 
 export { router as adminRouter };

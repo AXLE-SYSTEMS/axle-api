@@ -10,7 +10,10 @@ import {
 import { catchAsync } from "@/middleware";
 import { User, type IUserDocument } from "@/model";
 import { endOfDay, startOfDay } from "date-fns";
-import { ADMIN_HIDDEN_USER_FIELDS } from "./helper";
+import {
+  ADMIN_HIDDEN_USER_FIELDS,
+  assertQueryAvoidsHiddenFields,
+} from "./helper";
 
 // Account numbers live per currency under wallet.fiat.<currency>.accounts
 const buildAccountNumberFilter = (accountNumber: string) => ({
@@ -23,6 +26,11 @@ const buildAccountNumberFilter = (accountNumber: string) => ({
 export const users = catchAsync(async (req, res) => {
   const { filter, pagination, sumField, groupBy, search } =
     await validateRequestPayload(req.body, SuperQuerySchema);
+
+  assertQueryAvoidsHiddenFields(
+    { filter, search, groupBy, sumField },
+    ADMIN_HIDDEN_USER_FIELDS,
+  );
 
   const {
     startDate,

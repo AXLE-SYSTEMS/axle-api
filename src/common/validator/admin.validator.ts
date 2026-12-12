@@ -1,6 +1,7 @@
 import { z } from "zod";
 import {
   AdminPermissionEnum,
+  AdminPermissionGroupEnum,
   OtpContextEnum,
   SelfieStatusEnum,
   TwoFactorTypeEnum,
@@ -77,7 +78,7 @@ export const changePasswordSchema = z
   })
   .strip();
 
-const objectIdSchema = z
+export const objectIdSchema = z
   .string()
   .trim()
   .regex(/^[0-9a-fA-F]{24}$/, "Invalid id");
@@ -112,3 +113,26 @@ export const adminUpdateUserSchema = z
   .partial()
   .strip()
   .refine((data) => Object.keys(data).length > 0, "Nothing to update");
+
+// PATCH /admin/team/:id. Same rules as the invite, but without the invite's
+// `permission` default: a missing list must not wipe the member's permissions.
+export const updateTeamSchema = onboardingSchema
+  .omit({ permission: true })
+  .extend({ permission: z.array(z.enum(AdminPermissionEnum)) })
+  .partial()
+  .strip()
+  .refine((data) => Object.keys(data).length > 0, "Nothing to update");
+
+export const createPermissionSchema = z
+  .object({
+    name: z.enum(AdminPermissionEnum),
+    group: z.enum(AdminPermissionGroupEnum),
+    default: z.boolean().optional(),
+    unassignable: z.boolean().optional(),
+    description: z
+      .string()
+      .trim()
+      .min(3, "Description must be at least 3 characters")
+      .max(255, "Description must not exceed 255 characters"),
+  })
+  .strip();

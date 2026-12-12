@@ -6,6 +6,7 @@ import {
   NgnCardVariantEnum,
 } from "../enum";
 import { validationConstants } from "../constant";
+import { objectIdSchema } from "./admin.validator";
 
 const createCardPin = z
   .string()
@@ -88,3 +89,25 @@ export const terminateCardSchema = z.object({
   cardId: z.string(),
   pin: pinField,
 });
+
+// GET /admin/card/balance/:cardId — the provider's card id (externalCardId)
+export const cardIdSchema = z.object({
+  cardId: z.string().trim().min(1, "Card id is required"),
+});
+
+// POST /admin/card/create. Dollar cards only, like Figur. With `charge` the
+// user's NGN wallet pays what the customer flow would; without it the card is
+// funded at the company's expense.
+export const adminCreateCardSchema = z
+  .object({
+    userId: objectIdSchema,
+    charge: z.boolean().default(false),
+    amount: z.number().positive(validationConstants.NUMBER_GREATER_THAN_ZERO),
+    currency: z.literal(FiatCurrencyEnum.USD).default(FiatCurrencyEnum.USD),
+    cardBrand: z
+      .enum([CardBrandEnum.MASTERCARD, CardBrandEnum.VISA])
+      .default(CardBrandEnum.MASTERCARD),
+    name: createCardName.trim().min(1, "Name is required"),
+    variant: z.enum(CardVariantEnum).default(CardVariantEnum.ORIGIN),
+  })
+  .strip();

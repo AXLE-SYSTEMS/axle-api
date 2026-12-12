@@ -65,6 +65,12 @@ export enum AdminPermissionEnum {
   UPDATE_VOUCHER = "update:voucher",
 }
 
+// How the admin dashboard groups the permission catalog (GET /admin/permission)
+export enum AdminPermissionGroupEnum {
+  PAGE = "Page",
+  FEATURE = "Feature",
+}
+
 // Only authenticator-app (TOTP) 2FA is supported
 export enum TwoFactorTypeEnum {
   APP = "APP",
