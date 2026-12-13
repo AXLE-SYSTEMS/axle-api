@@ -13,6 +13,7 @@ import {
   deactivateUser,
   getCards,
   getPermission,
+  getTransactions,
   logout,
   onboarding,
   resetPassword,
@@ -60,6 +61,9 @@ router.patch("/user/update/:id", permissionGuard(AdminPermissionEnum.UPDATE_USER
 router.get("/user/suspend/:id", permissionGuard(AdminPermissionEnum.UPDATE_USER), suspendUser);
 router.get("/user/deactivate/:id", permissionGuard(AdminPermissionEnum.UPDATE_USER), deactivateUser);
 router.get("/user/full-kyc/:id", permissionGuard(AdminPermissionEnum.READ_KYC), userFullKyc);
+
+// Transactions
+router.post("/transactions", permissionGuard(AdminPermissionEnum.READ_TRANSACTION), getTransactions(access));
 
 // Card
 router.post("/cards", permissionGuard(AdminPermissionEnum.READ_CARD), getCards);

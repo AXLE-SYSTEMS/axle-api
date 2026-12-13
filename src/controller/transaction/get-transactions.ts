@@ -14,7 +14,13 @@ import {
 import { catchAsync } from "@/middleware";
 import { Transaction } from "@/model";
 import { endOfDay, startOfDay } from "date-fns";
+import {
+  ADMIN_HIDDEN_TRANSACTION_FIELDS,
+  assertQueryAvoidsHiddenFields,
+} from "../admin/helper";
 
+// Customers only ever see their own transactions. Admins see everyone's (filter
+// by `user` to narrow), with the provider payloads, profit and owner's name.
 export const getTransactions = (accessType: AccessTypeEnum) =>
   catchAsync(async (req, res) => {
     const payload = await validateRequestPayload(req.body, SuperQuerySchema);
@@ -28,6 +34,7 @@ export const getTransactions = (accessType: AccessTypeEnum) =>
     const { startDate, endDate, status, ...rest } = filter ?? {};
 
     const isUser = accessType === AccessTypeEnum.USER;
+    const isAdmin = accessType === AccessTypeEnum.ADMIN;
 
     // Filter by status
     const statusQuery = () => {
@@ -52,14 +59,28 @@ export const getTransactions = (accessType: AccessTypeEnum) =>
         ...rest,
         ...statusQuery(),
         ...(startDate || endDate ? { createdAt: dateFilter } : {}),
-        user: user._id,
+        ...(!isAdmin && { user: user._id }),
       },
       search,
-      joins,
+      // Admin joins are fixed: client ones could read other collections
+      joins: isAdmin
+        ? [
+            {
+              from: "users",
+              localField: "user",
+              foreignField: "_id",
+              as: "user",
+              single: true,
+              pipeline: [{ $project: { firstName: 1, lastName: 1 } }],
+            },
+          ]
+        : joins,
       pagination,
       sumField,
       groupBy,
-      hiddenFields: reformatSensitiveFields(SENSITIVE_TRANSACTION_FIELDS),
+      hiddenFields: isAdmin
+        ? []
+        : reformatSensitiveFields(SENSITIVE_TRANSACTION_FIELDS),
     });
 
     if (!transactions) throw new AppError("No transactions found");

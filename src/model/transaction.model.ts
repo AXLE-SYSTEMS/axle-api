@@ -96,6 +96,8 @@ const TransactionSchema = new Schema<ITransaction>(
   { timestamps: true },
 );
 
+// Admin list: newest first across all users
+TransactionSchema.index({ createdAt: -1 });
 TransactionSchema.index({ user: 1 });
 TransactionSchema.index({ user: 1, createdAt: 1, status: 1 });
 TransactionSchema.index(
