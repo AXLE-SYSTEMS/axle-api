@@ -14,13 +14,7 @@ import {
 import { catchAsync } from "@/middleware";
 import { Transaction } from "@/model";
 import { endOfDay, startOfDay } from "date-fns";
-import {
-  ADMIN_HIDDEN_TRANSACTION_FIELDS,
-  assertQueryAvoidsHiddenFields,
-} from "../admin/helper";
 
-// Customers only ever see their own transactions. Admins see everyone's (filter
-// by `user` to narrow), with the provider payloads, profit and owner's name.
 export const getTransactions = (accessType: AccessTypeEnum) =>
   catchAsync(async (req, res) => {
     const payload = await validateRequestPayload(req.body, SuperQuerySchema);
