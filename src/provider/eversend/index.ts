@@ -25,6 +25,8 @@ export const eversendCreateCard = async (
       data: payload,
     },
   );
+  
+  console.log("eversendCreateCard data:", { data, error });
 
   if (error || !data) return { error };
 
