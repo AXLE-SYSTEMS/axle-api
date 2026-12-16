@@ -49,7 +49,7 @@ export const createCard = catchAsync(async (req, res) => {
     return createNgnCard(req, res, payload);
   }
 
-  const { amount, pin, currency, cardBrand, name, variant } = payload;
+  const { amount, pin, currency, cardBrand, name, variant, color } = payload;
 
   const user = req.user;
 
@@ -178,6 +178,7 @@ export const createCard = catchAsync(async (req, res) => {
     user: user._id,
     customName: name,
     balance: amount,
+    color,
     variant,
   }).catch((e) => {
     logger.error(`Card creation was not saved: ${e.message}`);

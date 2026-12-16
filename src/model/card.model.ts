@@ -38,6 +38,7 @@ const CardSchema = new Schema<ICard>(
       enum: Object.values(FiatCurrencyEnum),
       required: true,
     },
+    color: { type: String },
     firstSix: { type: String, required: true },
     lastFour: { type: String, required: true },
     // Encrypted PAN/CVV blob — never stored or returned in plaintext.

@@ -30,6 +30,7 @@ const createNgnCardSchema = z.object({
 // Foreign-currency cards: MasterCard/Visa, funded with `amount`
 const createForeignCardSchema = z.object({
   pin: createCardPin,
+  color: z.string(),
   amount: z.number().positive(validationConstants.NUMBER_GREATER_THAN_ZERO),
   currency: z.enum([FiatCurrencyEnum.USD]),
   cardBrand: z.enum([CardBrandEnum.MASTERCARD, CardBrandEnum.VISA]),

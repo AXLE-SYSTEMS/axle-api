@@ -29,6 +29,7 @@ export interface ICard extends Document {
   firstSix: string;
   lastFour: string;
   cardDetails?: string;
+  color?: string;
   cardType: CardTypeEnum;
   provider: string;
   variant: CardVariantEnum;
