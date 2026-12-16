@@ -68,6 +68,8 @@ export const eversendCardUser = async (payload: IEversendCardUserPayload) => {
     },
   );
 
+    console.log("eversendCreateCard data:", { data, error });
+
   if (error || !data) return { error };
 
   return { data: data.data };
