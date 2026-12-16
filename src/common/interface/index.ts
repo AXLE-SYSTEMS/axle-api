@@ -20,5 +20,6 @@ export * from "./data.interface"
 export * from "./blaac.interface"
 export * from "./sudo.interface"
 export * from "./permission.interface"
+export * from "./notification.interface"
 
 export * from "./quidax.interface"

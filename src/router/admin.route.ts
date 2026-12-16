@@ -8,10 +8,13 @@ import {
   cardBalance,
   changePassword,
   completeOnboarding,
+  createNotification,
   createPermission,
   deactivateTeam,
   deactivateUser,
+  deleteNotification,
   getCards,
+  getNotification,
   getPermission,
   getTransactions,
   logout,
@@ -19,6 +22,7 @@ import {
   resetPassword,
   suspendUser,
   team,
+  updateNotification,
   updateTeam,
   userById,
   userFullKyc,
@@ -79,5 +83,11 @@ router.patch("/team/:id", permissionGuard(AdminPermissionEnum.READ_TEAM), update
 // Permission
 router.post("/permission", permissionGuard(AdminPermissionEnum.UPDATE_PERMISSION), createPermission);
 router.get("/permission", permissionGuard(AdminPermissionEnum.UPDATE_PERMISSION), getPermission);
+
+// Notification
+router.post("/notification", permissionGuard(AdminPermissionEnum.READ_NOTIFICATION), createNotification);
+router.get("/notification", permissionGuard(AdminPermissionEnum.READ_NOTIFICATION), getNotification(access));
+router.patch("/notification/:id", permissionGuard(AdminPermissionEnum.READ_NOTIFICATION), updateNotification);
+router.delete("/notification/:id", permissionGuard(AdminPermissionEnum.READ_NOTIFICATION), deleteNotification);
 
 export { router as adminRouter };

@@ -177,6 +177,7 @@ export const createCard = catchAsync(async (req, res) => {
     currency,
     user: user._id,
     customName: name,
+    balance: amount,
     variant,
   }).catch((e) => {
     logger.error(`Card creation was not saved: ${e.message}`);

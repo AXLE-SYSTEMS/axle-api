@@ -71,6 +71,24 @@ export enum AdminPermissionGroupEnum {
   FEATURE = "Feature",
 }
 
+// How often a client shows an in-app notification
+export enum DisplayModeEnum {
+  ALWAYS = "ALWAYS",
+  PER_TIME_OF_DAY = "PER_TIME_OF_DAY",
+  ONCE = "ONCE",
+}
+
+export enum DisplayEnum {
+  TEXT = "TEXT",
+  IMAGE = "IMAGE",
+}
+
+export enum DisplayTypeEnum {
+  INFO = "INFO",
+  BANNER = "BANNER",
+  SLIDE = "SLIDE",
+}
+
 // Only authenticator-app (TOTP) 2FA is supported
 export enum TwoFactorTypeEnum {
   APP = "APP",

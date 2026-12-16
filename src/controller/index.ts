@@ -14,3 +14,4 @@ export * from "./money-transfer";
 export * from "./beneficiary";
 export * from "./wallet";
 export * from "./admin";
+export * from "./notification";

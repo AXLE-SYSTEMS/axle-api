@@ -20,6 +20,7 @@ import {
   uploadSelfie,
   verifyIdentity,
   verifyAddress,
+  getNotification,
   getSettings,
   getTransactions,
   getUserCard,
@@ -86,6 +87,7 @@ router.post("/auth/reset-passcode", resetPasscode(access));
 
 router.get("/settings", getSettings(access));
 router.get("/settings/refresh", refreshSettings);
+router.get("/notification", getNotification(access));
 router.get("/backfill-row-number", backfillRowNumber);
 
 // Any route below this middleware will be protected
