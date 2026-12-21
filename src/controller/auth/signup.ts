@@ -72,9 +72,18 @@ export const signup = catchAsync(async (req, res) => {
     gender,
     passcode: await createHash(rawPasscode),
     referralCode,
-    messageToken,
+    ...(messageToken && { messageToken }),
     ...(referrer && { referredBy: { user: referrer._id } }),
   });
+
+  // A push token belongs to one device: take it off any account that last
+  // signed in there, so that account's alerts don't reach the new user.
+  if (messageToken) {
+    await User.updateMany(
+      { messageToken, _id: { $ne: user._id } },
+      { $unset: { messageToken: 1 } },
+    );
+  }
 
   // Reward the referrer's opportunity score for the new signup
   if (referrer) {

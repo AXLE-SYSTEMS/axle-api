@@ -24,6 +24,16 @@ export const createTagSchema = z
 export const updateUserSchema = z
   .object({
     avatar: z.url("Avatar must be a valid URL").trim().optional(),
+    dialCode: z
+        .string()
+        .trim()
+        .regex(/^\+\d{1,4}$/, "Dial code must look like +234").optional(),
+    phone: z
+      .string()
+      .trim()
+      .min(7, "Phone number is too short")
+      .regex(/^\d+$/, "Phone must contain only numbers")
+      .optional(),
   })
   .strip();
 

@@ -10,7 +10,10 @@ import { User } from "@/model";
 
 // Customer only endpoint
 export const updateUser = catchAsync(async (req, res) => {
-  const { avatar } = await validateRequestPayload(req.body, updateUserSchema);
+  const { avatar, dialCode, phone } = await validateRequestPayload(
+    req.body,
+    updateUserSchema,
+  );
 
   const user = req.user;
 
@@ -35,9 +38,17 @@ export const updateUser = catchAsync(async (req, res) => {
     throw new AppError("Nothing to update", 400);
   }
 
-  const updatedUser = await User.findByIdAndUpdate(user._id, update, {
-    new: true,
-  });
+  if (phone && !dialCode) {
+    throw new AppError("Dial code is required")
+  }
+
+  const updatedUser = await User.findByIdAndUpdate(
+    user._id,
+    { ...update, dialCode, phone },
+    {
+      new: true,
+    },
+  );
 
   if (!updatedUser) {
     throw new AppError("Oops! We couldn't update your profile. Try again.");

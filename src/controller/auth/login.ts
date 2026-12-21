@@ -15,7 +15,11 @@ import { catchAsync } from "@/middleware";
 // Passcode login for customers. Admins use password login (./admin-login.ts).
 export const login = (accessType: AccessTypeEnum.USER) =>
   catchAsync(async (req, res) => {
-    const { email, passcode: rawPasscode } = await validateRequestPayload(
+    const {
+      email,
+      passcode: rawPasscode,
+      messageToken,
+    } = await validateRequestPayload(
       req.body,
       loginSchema,
     );
@@ -40,7 +44,19 @@ export const login = (accessType: AccessTypeEnum.USER) =>
 
     const jti = await tokenPair(req, res, { id: String(user._id) }, accessType);
 
-    await getModel(accessType).findByIdAndUpdate(user._id, { jti });
+    await getModel(accessType).findByIdAndUpdate(user._id, {
+      jti,
+      ...(messageToken && { messageToken }),
+    });
+
+    // A push token belongs to one device: take it off any account that last
+    // signed in there, so that account's alerts don't reach this user.
+    if (messageToken) {
+      await getModel(accessType).updateMany(
+        { messageToken, _id: { $ne: user._id } },
+        { $unset: { messageToken: 1 } },
+      );
+    }
 
     // Pending onboarding steps (e.g. PIN) — read off the live doc before
     // toObject() strips `pin`. The client uses this to route the user.

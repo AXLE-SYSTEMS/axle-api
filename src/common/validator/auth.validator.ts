@@ -69,6 +69,7 @@ export const signupSchema = z.object({
 export const loginSchema = z.object({
   email: z.email(),
   passcode: z.string().trim().min(1, "Passcode is required"),
+  messageToken: z.string().trim().optional(),
 });
 
 export const resetPasscodeSchema = z.object({
