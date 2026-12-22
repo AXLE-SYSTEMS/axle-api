@@ -34,21 +34,25 @@ export const updateUser = catchAsync(async (req, res) => {
     update.avatar = avatar;
   }
 
+  if (phone && !dialCode) {
+    throw new AppError("Dial code is required", 400);
+  }
+
+  if (phone) update.phone = phone;
+  if (dialCode) update.dialCode = dialCode;
+
   if (!Object.keys(update).length) {
     throw new AppError("Nothing to update", 400);
   }
 
-  if (phone && !dialCode) {
-    throw new AppError("Dial code is required")
+  // Same rule as signup: a phone belongs to one account
+  if (phone && (await User.exists({ phone, _id: { $ne: user._id } }))) {
+    throw new AppError("An account with this phone already exists", 409);
   }
 
-  const updatedUser = await User.findByIdAndUpdate(
-    user._id,
-    { ...update, dialCode, phone },
-    {
-      new: true,
-    },
-  );
+  const updatedUser = await User.findByIdAndUpdate(user._id, update, {
+    new: true,
+  });
 
   if (!updatedUser) {
     throw new AppError("Oops! We couldn't update your profile. Try again.");

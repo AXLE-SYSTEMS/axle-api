@@ -17,6 +17,15 @@ export const adminUpdateUser = catchAsync(async (req, res) => {
   const admin = req.admin;
   if (!admin) throw new AppError("User not found", 401);
 
+  // Same rule as signup: a phone belongs to one account. Phone has no unique
+  // index, so it is checked here.
+  if (
+    payload.phone &&
+    (await User.exists({ phone: payload.phone, _id: { $ne: id } }))
+  ) {
+    throw new AppError("An account with this phone already exists", 409);
+  }
+
   // A taken email fails the unique index; the error handler reports it
   const updated = await User.findByIdAndUpdate(id, payload, {
     new: true,
